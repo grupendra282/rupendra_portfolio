@@ -1,6 +1,7 @@
 
 // FUTURISTIC PORTFOLIO JAVASCRIPT
 
+
 // 1. 3D Hologram Mouse Effect
 
 const hologram = document.querySelector(".hologram-card");
@@ -70,6 +71,7 @@ console.log("Welcome to my digital universe!");
 // 5. Supabase Configuration
 
 const SUPABASE_URL = "https://tgfldzebtmcorkdbexjl.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_1jpJmNR1g_-K9rwChDC2qQ_Zl532ECf";
 
 const supabaseClient = window.supabase.createClient(
@@ -83,6 +85,7 @@ console.log("Supabase Connected Successfully!");
 // 6. Test Supabase Database Connection
 
 async function testSupabaseConnection() {
+
     const { data, error } = await supabaseClient
         .from("projects")
         .select("*");
@@ -101,6 +104,7 @@ testSupabaseConnection();
 // 7. Load Latest Resume
 
 async function loadResume() {
+
     const resumeLink = document.getElementById("resumeLink");
 
     if (!resumeLink) {
@@ -120,6 +124,7 @@ async function loadResume() {
     if (data && data.signedUrl) {
         resumeLink.href = data.signedUrl;
         resumeLink.target = "_blank";
+
         console.log("Resume URL Generated Successfully!");
     }
 }
@@ -174,11 +179,11 @@ async function loadProjects() {
         return `
             <div class="glass-panel project-card">
 
+                <h3>${escapeProjectText(project.title)}</h3>
+
                 <span class="project-category">
                     ${escapeProjectText(project.category || "General")}
                 </span>
-
-                <h3>${escapeProjectText(project.title)}</h3>
 
                 <p>${escapeProjectText(project.description || "")}</p>
 
@@ -199,6 +204,7 @@ async function loadProjects() {
 // 9. Safely Display Database Text
 
 function escapeProjectText(value) {
+
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",

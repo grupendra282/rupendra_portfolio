@@ -300,23 +300,27 @@ const texture = textureLoader.load(
             128,
             128
         );
+         const material = new THREE.MeshStandardMaterial({
 
-        const material = new THREE.MeshStandardMaterial({
+    map: config.type === "mercury"
+        ? null
+        : loadTexture(config.texture),
 
-            map: loadTexture(config.texture),
+    color: config.type === "mercury"
+        ? 0x9b9388
+        : 0xffffff,
 
-            color: 0xffffff,
+    roughness: 0.95,
 
-            roughness: 0.95,
+    metalness: 0,
 
-            metalness: 0,
+    emissive: 0x000000,
 
-            emissive: 0x000000,
+    emissiveIntensity: 0
 
-            emissiveIntensity: 0
+});
 
-        });
-
+        
         const planet = new THREE.Mesh(geometry, material);
 
         planet.position.x = config.distance;

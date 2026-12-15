@@ -1,8 +1,4 @@
 
- // ==========================================
- // RUPENDRA PORTFOLIO - REALISTIC SOLAR SYSTEM
- // ==========================================
-
 const threeScript = document.createElement("script");
 threeScript.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
 
@@ -90,12 +86,14 @@ threeScript.onload = () => {
 
     function loadTexture(filename) {
 
-        const texture = textureLoader.load(
-            "textures/" + filename,
-            undefined,
-            undefined,
-            () => console.error("Missing texture: " + filename)
-        );
+      
+const texture = textureLoader.load(
+    "./" + filename,
+    undefined,
+    undefined,
+    () => console.error("Missing texture: " + filename)
+);
+
 
         texture.encoding = THREE.sRGBEncoding;
 

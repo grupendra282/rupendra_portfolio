@@ -5,7 +5,7 @@
 ===================================================== */
 
 
-// 1. 3D HOLOGRAM MOUSE EFFECT
+// 1. 3D HOLOGRAM MOUSE EFFECTF
 
 const hologram = document.querySelector(".hologram-card");
 
@@ -215,7 +215,7 @@ async function loadProjects() {
 
 
     console.log("PROJECT QUERY RESULT:", { data, error });
-
+  console.log("FOODHUB FULL DATA:", data?.find(p => p.title === "FOODHUB"));
 
     if (error) {
 

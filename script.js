@@ -61,11 +61,14 @@ revealElements.forEach(element => {
 });
 
 
-// 4. Current Year in Console
+// 4. Console Messages
 
 console.log("SYSTEM ONLINE - RUPENDRA PORTFOLIO 2035");
 console.log("Welcome to my digital universe!");
-// Supabase Configuration
+
+
+// 5. Supabase Configuration
+
 const SUPABASE_URL = "https://tgfldzebtmcorkdbexjl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1jpJmNR1g_-K9rwChDC2qQ_Zl532ECf";
 
@@ -75,7 +78,10 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Supabase Connected Successfully!");
-// Test Supabase Database Connection
+
+
+// 6. Test Supabase Database Connection
+
 async function testSupabaseConnection() {
     const { data, error } = await supabaseClient
         .from("projects")
@@ -90,7 +96,10 @@ async function testSupabaseConnection() {
 }
 
 testSupabaseConnection();
-// Load Latest Resume
+
+
+// 7. Load Latest Resume
+
 async function loadResume() {
     const resumeLink = document.getElementById("resumeLink");
 
@@ -117,12 +126,13 @@ async function loadResume() {
 
 loadResume();
 
-// ==========================================
-// 5. LOAD PROJECTS FROM SUPABASE
-// ==========================================
+
+// 8. Load Projects from Supabase
 
 async function loadProjects() {
+
     console.log("LOAD PROJECTS FUNCTION STARTING");
+
     const projectGrid = document.getElementById("projectGrid");
 
     if (!projectGrid) {
@@ -141,6 +151,7 @@ async function loadProjects() {
         .select("*")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
+
     console.log("PROJECT QUERY RESULT:", { data, error });
 
     if (error) {
@@ -154,28 +165,18 @@ async function loadProjects() {
         return;
     }
 
-    projectGrid.innerHTML = data.map((project, index) => {
+    projectGrid.innerHTML = data.map(project => {
 
         const technologies = Array.isArray(project.technologies)
             ? project.technologies
             : [];
 
-        const githubButton = project.github_url
-            ? `<a href="${project.github_url}" target="_blank" rel="noopener noreferrer" class="primary-btn">GitHub ↗</a>`
-            : "";
-
-        const demoButton = project.live_demo_url
-            ? `<a href="${project.live_demo_url}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Live Demo ↗</a>`
-            : "";
-
         return `
             <div class="glass-panel project-card">
 
-                <div class="project-number">
-                    PROJECT ${String(index + 1).padStart(2, "0")}
-                </div>
-
-                <div class="project-icon">◈</div>
+                <span class="project-category">
+                    ${escapeProjectText(project.category || "General")}
+                </span>
 
                 <h3>${escapeProjectText(project.title)}</h3>
 
@@ -187,11 +188,6 @@ async function loadProjects() {
                     ).join("")}
                 </div>
 
-                <div class="project-buttons">
-                    ${githubButton}
-                    ${demoButton}
-                </div>
-
             </div>
         `;
     }).join("");
@@ -199,7 +195,9 @@ async function loadProjects() {
     console.log("Projects Displayed Successfully!");
 }
 
-// Safely display database text
+
+// 9. Safely Display Database Text
+
 function escapeProjectText(value) {
     return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -209,5 +207,8 @@ function escapeProjectText(value) {
         "'": "&#39;"
     })[char]);
 }
+
+
+// 10. Start Loading Projects
 
 loadProjects();

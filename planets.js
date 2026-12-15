@@ -6,6 +6,7 @@ threeScript.onload = () => {
 
     const THREE = window.THREE;
 
+
     document.body.style.background = "#02030a";
 
     document.querySelectorAll(
@@ -39,9 +40,10 @@ threeScript.onload = () => {
   
 
     const scene = new THREE.Scene();
+
     scene.background = new THREE.Color(0x02030a);
 
-   
+
     const camera = new THREE.PerspectiveCamera(
         48,
         window.innerWidth / window.innerHeight,
@@ -52,7 +54,8 @@ threeScript.onload = () => {
     camera.position.set(0, 16, 25);
     camera.lookAt(0, 0, 0);
 
-  
+    
+
     const renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false
@@ -69,19 +72,16 @@ threeScript.onload = () => {
 
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1;
-
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = 1.15;
 
     renderer.domElement.className = "real-space-canvas";
 
     document.body.prepend(renderer.domElement);
 
-
+    
 
     scene.add(
-        new THREE.AmbientLight(0xffffff, 0.4)
+        new THREE.AmbientLight(0xffffff, 0.45)
     );
 
     const sunLight = new THREE.PointLight(
@@ -91,28 +91,27 @@ threeScript.onload = () => {
     );
 
     sunLight.position.set(0, 0, 0);
-    sunLight.castShadow = true;
-
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
 
     scene.add(sunLight);
 
+    
 
     const textureLoader = new THREE.TextureLoader();
 
     function loadTexture(filename) {
 
-        const path = new URL(
-            filename,
-            document.baseURI
-        ).href;
-
         const texture = textureLoader.load(
-            path,
-            () => console.log("Loaded:", filename),
+            "./textures/" + filename,
+
+            () => {
+                console.log("Texture loaded:", filename);
+            },
+
             undefined,
-            () => console.error("Texture missing:", filename)
+
+            () => {
+                console.error("Missing texture:", filename);
+            }
         );
 
         texture.encoding = THREE.sRGBEncoding;
@@ -120,124 +119,28 @@ threeScript.onload = () => {
         return texture;
     }
 
+    function loadAlphaTexture(filename) {
 
-    function createMercuryTexture() {
+        const texture = textureLoader.load(
+            "./textures/" + filename,
 
-        const canvas = document.createElement("canvas");
+            () => {
+                console.log("Alpha texture loaded:", filename);
+            },
 
-        canvas.width = 1024;
-        canvas.height = 512;
+            undefined,
 
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#77736d";
-        ctx.fillRect(0, 0, 1024, 512);
-
-      
-        for (let i = 0; i < 18000; i++) {
-
-            const x = Math.random() * 1024;
-            const y = Math.random() * 512;
-            const r = Math.random() * 3 + 0.5;
-
-            ctx.fillStyle =
-                Math.random() > 0.5
-                    ? "rgba(35,32,29,0.18)"
-                    : "rgba(225,218,204,0.15)";
-
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-
-        for (let i = 0; i < 180; i++) {
-
-            const x = Math.random() * 1024;
-            const y = Math.random() * 512;
-            const r = Math.random() * 17 + 3;
-
-            const gradient = ctx.createRadialGradient(
-                x - r * 0.2,
-                y - r * 0.2,
-                1,
-                x,
-                y,
-                r
-            );
-
-            gradient.addColorStop(0, "#494641");
-            gradient.addColorStop(0.7, "#77716a");
-            gradient.addColorStop(1, "#aaa398");
-
-            ctx.fillStyle = gradient;
-
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        const texture = new THREE.CanvasTexture(canvas);
-
-        texture.encoding = THREE.sRGBEncoding;
+            () => {
+                console.error("Missing alpha texture:", filename);
+            }
+        );
 
         return texture;
     }
-
-  
-
-    function createCloudTexture() {
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = 1024;
-        canvas.height = 512;
-
-        const ctx = canvas.getContext("2d");
-
-        ctx.clearRect(0, 0, 1024, 512);
-
-        for (let i = 0; i < 500; i++) {
-
-            const x = Math.random() * 1024;
-            const y = Math.random() * 512;
-
-            const r = Math.random() * 30 + 8;
-
-            const gradient = ctx.createRadialGradient(
-                x, y, 1,
-                x, y, r
-            );
-
-            gradient.addColorStop(
-                0,
-                "rgba(255,255,255,0.8)"
-            );
-
-            gradient.addColorStop(
-                1,
-                "rgba(255,255,255,0)"
-            );
-
-            ctx.fillStyle = gradient;
-
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        const texture = new THREE.CanvasTexture(canvas);
-
-        texture.encoding = THREE.sRGBEncoding;
-
-        return texture;
-    }
-
-    const mercuryTexture = createMercuryTexture();
-    const cloudTexture = createCloudTexture();
 
 
     const starGeometry = new THREE.BufferGeometry();
+
     const starPositions = [];
 
     for (let i = 0; i < 6000; i++) {
@@ -260,6 +163,7 @@ threeScript.onload = () => {
 
     const stars = new THREE.Points(
         starGeometry,
+
         new THREE.PointsMaterial({
             color: 0xffffff,
             size: 0.11,
@@ -270,8 +174,7 @@ threeScript.onload = () => {
 
     scene.add(stars);
 
-   
-
+    
     const sun = new THREE.Mesh(
         new THREE.SphereGeometry(1.8, 128, 128),
 
@@ -282,6 +185,7 @@ threeScript.onload = () => {
 
     scene.add(sun);
 
+  
 
     const corona = new THREE.Group();
 
@@ -295,7 +199,11 @@ threeScript.onload = () => {
     ].forEach(([size, color, opacity]) => {
 
         const glow = new THREE.Mesh(
-            new THREE.SphereGeometry(size, 64, 64),
+            new THREE.SphereGeometry(
+                size,
+                64,
+                64
+            ),
 
             new THREE.MeshBasicMaterial({
                 color,
@@ -310,6 +218,7 @@ threeScript.onload = () => {
         corona.add(glow);
 
     });
+
 
     function createOrbit(radius) {
 
@@ -333,47 +242,12 @@ threeScript.onload = () => {
         scene.add(orbit);
     }
 
-    
-
-    function createSaturnRingTexture() {
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = 1024;
-        canvas.height = 64;
-
-        const ctx = canvas.getContext("2d");
-
-        const gradient = ctx.createLinearGradient(
-            0, 0, 1024, 0
-        );
-
-        gradient.addColorStop(0, "#77664e");
-        gradient.addColorStop(0.15, "#e0d0a8");
-        gradient.addColorStop(0.3, "#a18d6c");
-        gradient.addColorStop(0.45, "#eee2c5");
-        gradient.addColorStop(0.6, "#827052");
-        gradient.addColorStop(0.8, "#d6c39a");
-        gradient.addColorStop(1, "#9d8760");
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, 1024, 64);
-
-        const texture = new THREE.CanvasTexture(canvas);
-
-        texture.encoding = THREE.sRGBEncoding;
-
-        return texture;
-    }
-
-    const saturnRingTexture = createSaturnRingTexture();
-
-
+  
     const planets = [
 
         {
             type: "mercury",
-            texture: null,
+            texture: "8k_mercury.jpg",
             distance: 2.5,
             size: 0.23,
             speed: 0.018
@@ -439,7 +313,6 @@ threeScript.onload = () => {
 
     const orbitGroups = [];
 
-  
     function createPlanet(config) {
 
         createOrbit(config.distance);
@@ -454,34 +327,17 @@ threeScript.onload = () => {
             128
         );
 
+     
 
-        let material;
+        const material = new THREE.MeshStandardMaterial({
 
-        if (config.type === "mercury") {
+            map: loadTexture(config.texture),
 
-            material = new THREE.MeshStandardMaterial({
+            roughness: 0.9,
 
-                map: mercuryTexture,
+            metalness: 0
 
-                roughness: 1,
-
-                metalness: 0
-
-            });
-
-        } else {
-
-            material = new THREE.MeshStandardMaterial({
-
-                map: loadTexture(config.texture),
-
-                roughness: 0.95,
-
-                metalness: 0
-
-            });
-
-        }
+        });
 
         const planet = new THREE.Mesh(
             geometry,
@@ -490,77 +346,41 @@ threeScript.onload = () => {
 
         planet.position.x = config.distance;
 
-        planet.castShadow = true;
-        planet.receiveShadow = true;
-
         orbitGroup.add(planet);
 
+     
 
-        let clouds = null;
+        if (config.type === "mercury") {
 
-        if (config.type === "earth") {
-
-            clouds = new THREE.Mesh(
-                new THREE.SphereGeometry(
-                    config.size * 1.015,
-                    96,
-                    96
-                ),
-
-                new THREE.MeshBasicMaterial({
-
-                    map: cloudTexture,
-
-                    transparent: true,
-
-                    opacity: 0.30,
-
-                    depthWrite: false
-
-                })
-            );
-
-            planet.add(clouds);
-
-            const atmosphere = new THREE.Mesh(
-                new THREE.SphereGeometry(
-                    config.size * 1.06,
-                    64,
-                    64
-                ),
-
-                new THREE.MeshBasicMaterial({
-                    color: 0x4c9fff,
-                    transparent: true,
-                    opacity: 0.09,
-                    side: THREE.BackSide,
-                    depthWrite: false
-                })
-            );
-
-            planet.add(atmosphere);
+            planet.material.roughness = 1;
 
         }
 
-     
+      
+        let venusClouds = null;
+
         if (config.type === "venus") {
 
-            const venusClouds = new THREE.Mesh(
+            venusClouds = new THREE.Mesh(
                 new THREE.SphereGeometry(
                     config.size * 1.025,
                     96,
                     96
                 ),
 
-                new THREE.MeshBasicMaterial({
+                new THREE.MeshStandardMaterial({
 
-                    map: cloudTexture,
+                    color: 0xe6bd78,
 
-                    color: 0xe6c18b,
+                    alphaMap: loadAlphaTexture(
+                        "4k_venus_atmosphere.jpg"
+                    ),
 
                     transparent: true,
 
-                    opacity: 0.22,
+                    opacity: 0.85,
+
+                    roughness: 1,
 
                     depthWrite: false
 
@@ -571,11 +391,85 @@ threeScript.onload = () => {
 
         }
 
-        
+        let clouds = null;
 
+        if (config.type === "earth") {
+
+            clouds = new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    config.size * 1.015,
+                    128,
+                    128
+                ),
+
+                new THREE.MeshStandardMaterial({
+
+                    color: 0xffffff,
+
+                    alphaMap: loadAlphaTexture(
+                        "8k_earth_clouds.jpg"
+                    ),
+
+                    transparent: true,
+
+                    opacity: 0.9,
+
+                    roughness: 1,
+
+                    depthWrite: false
+
+                })
+            );
+
+            planet.add(clouds);
+
+
+            const atmosphere = new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    config.size * 1.06,
+                    96,
+                    96
+                ),
+
+                new THREE.MeshBasicMaterial({
+
+                    color: 0x4c9fff,
+
+                    transparent: true,
+
+                    opacity: 0.12,
+
+                    side: THREE.BackSide,
+
+                    depthWrite: false
+
+                })
+            );
+
+            planet.add(atmosphere);
+
+        }
+
+      
+
+        if (config.type === "mars") {
+
+            planet.material.roughness = 1;
+
+        }
+
+
+        if (config.type === "jupiter") {
+
+            planet.material.roughness = 1;
+
+        }
+
+      
         if (config.type === "saturn") {
 
             const ring = new THREE.Mesh(
+
                 new THREE.RingGeometry(
                     config.size * 1.3,
                     config.size * 2.65,
@@ -584,7 +478,11 @@ threeScript.onload = () => {
 
                 new THREE.MeshStandardMaterial({
 
-                    map: saturnRingTexture,
+                    color: 0xffffff,
+
+                    alphaMap: loadAlphaTexture(
+                        "8k_saturn_ring_alpha.png"
+                    ),
 
                     side: THREE.DoubleSide,
 
@@ -605,6 +503,18 @@ threeScript.onload = () => {
 
         }
 
+      
+        if (
+            config.type === "uranus" ||
+            config.type === "neptune"
+        ) {
+
+            planet.material.roughness = 0.85;
+
+        }
+
+     
+
         orbitGroups.push({
 
             group: orbitGroup,
@@ -613,32 +523,48 @@ threeScript.onload = () => {
 
             clouds: clouds,
 
+            venusClouds: venusClouds,
+
             speed: config.speed
 
         });
 
     }
 
-  
+   
 
     planets.forEach(createPlanet);
 
-    
+
     function animate() {
 
         requestAnimationFrame(animate);
 
         orbitGroups.forEach(item => {
 
+
             item.group.rotation.y += item.speed;
+
+           
 
             item.planet.rotation.y += 0.002;
 
+
             if (item.clouds) {
+
                 item.clouds.rotation.y += 0.003;
+
+            }
+
+            if (item.venusClouds) {
+
+                item.venusClouds.rotation.y += 0.0008;
+
             }
 
         });
+
+        
 
         sun.rotation.y += 0.0015;
 

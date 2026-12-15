@@ -1,4 +1,9 @@
 
+/* =====================================================
+   REALISTIC SOLAR SYSTEM - FINAL PORTFOLIO VERSION
+   Close Planets | Detailed Textures | Earth Clouds
+   Bright Sun | Solar Flares | High Quality Rendering
+===================================================== */
 
 const threeScript = document.createElement("script");
 threeScript.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
@@ -37,9 +42,16 @@ threeScript.onload = () => {
 
     document.head.appendChild(style);
 
+    // ==========================================
+    // SCENE
+    // ==========================================
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x02030a);
+
+    // ==========================================
+    // CAMERA - CLOSER VIEW
+    // ==========================================
 
     const camera = new THREE.PerspectiveCamera(
         48,
@@ -48,8 +60,12 @@ threeScript.onload = () => {
         1000
     );
 
-    camera.position.set(0, 16, 25);
+    camera.position.set(0, 10, 17);
     camera.lookAt(0, 0, 0);
+
+    // ==========================================
+    // HIGH QUALITY RENDERER
+    // ==========================================
 
     const renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -63,80 +79,236 @@ threeScript.onload = () => {
     );
 
     renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, 2.5)
+        Math.min(window.devicePixelRatio || 1, 2)
     );
 
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.35;
 
     renderer.domElement.className = "real-space-canvas";
     document.body.prepend(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const maxAnisotropy =
+        renderer.capabilities.getMaxAnisotropy();
+
+    // ==========================================
+    // LIGHTING
+    // ==========================================
+
+    scene.add(
+        new THREE.AmbientLight(0xffffff, 0.65)
+    );
 
     const sunLight = new THREE.PointLight(
-        0xffffff,
-        4,
-        180
+        0xffd6a0,
+        5,
+        120
     );
 
     sunLight.position.set(0, 0, 0);
     scene.add(sunLight);
 
+    // ==========================================
+    // PROCEDURAL FALLBACK TEXTURES
+    // Used only when an image fails to load
+    // ==========================================
+
+    function createFallbackTexture(type) {
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 512;
+
+        const ctx = canvas.getContext("2d");
+
+        const palettes = {
+            sun: ["#ff3b00", "#ff9b00", "#ffe66b"],
+            mercury: ["#55504b", "#a39a8e", "#d0c4b5"],
+            venus: ["#8f5722", "#d9a64b", "#f5d99a"],
+            earth: ["#063c8d", "#1385b5", "#3b9b54"],
+            mars: ["#702b16", "#c45b32", "#e99a62"],
+            jupiter: ["#8a5434", "#d8b38b", "#f3e2c4"],
+            saturn: ["#94734a", "#d9bd87", "#f1dfb5"],
+            uranus: ["#328c9b", "#72c9d3", "#b3e9e9"],
+            neptune: ["#092f88", "#1765c4", "#579de8"]
+        };
+
+        const colors = palettes[type] || palettes.mercury;
+
+        const gradient = ctx.createLinearGradient(
+            0, 0, 0, canvas.height
+        );
+
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(0.5, colors[1]);
+        gradient.addColorStop(1, colors[2]);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Surface detail
+        for (let i = 0; i < 1800; i++) {
+
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height;
+            const radius = Math.random() * 12 + 2;
+
+            ctx.globalAlpha = Math.random() * 0.22;
+
+            ctx.fillStyle =
+                Math.random() > 0.5 ? "#ffffff" : "#24140c";
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Jupiter and Saturn bands
+        if (type === "jupiter" || type === "saturn") {
+
+            for (let y = 0; y < canvas.height; y += 22) {
+
+                ctx.globalAlpha = 0.18;
+                ctx.fillStyle =
+                    y % 44 === 0 ? "#ffffff" : "#4a2415";
+
+                ctx.fillRect(0, y, canvas.width, 10);
+            }
+        }
+
+        // Sun bright hot regions
+        if (type === "sun") {
+
+            for (let i = 0; i < 100; i++) {
+
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+
+                const glow = ctx.createRadialGradient(
+                    x, y, 1, x, y, 55
+                );
+
+                glow.addColorStop(0, "#fff5a0");
+                glow.addColorStop(0.4, "#ff9d00");
+                glow.addColorStop(1, "transparent");
+
+                ctx.globalAlpha = 0.8;
+                ctx.fillStyle = glow;
+                ctx.fillRect(x - 55, y - 55, 110, 110);
+            }
+        }
+
+        ctx.globalAlpha = 1;
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        texture.anisotropy = maxAnisotropy;
+
+        return texture;
+    }
+
+    // ==========================================
+    // TEXTURE LOADER WITH FALLBACK
+    // ==========================================
+
     const textureLoader = new THREE.TextureLoader();
 
-    const maxAnisotropy =
-        renderer.capabilities.getMaxAnisotropy();
+    function loadTexture(filename, fallbackType) {
 
-    function loadTexture(filename) {
+        const fallback = createFallbackTexture(fallbackType);
 
         const texture = textureLoader.load(
             "./textures/" + filename,
 
-            () => {
+            loadedTexture => {
+
+                loadedTexture.encoding = THREE.sRGBEncoding;
+                loadedTexture.anisotropy = maxAnisotropy;
+                loadedTexture.generateMipmaps = true;
+                loadedTexture.minFilter =
+                    THREE.LinearMipmapLinearFilter;
+
                 console.log("Texture loaded:", filename);
             },
 
             undefined,
 
             () => {
-                console.error("Missing texture:", filename);
+
+                console.warn(
+                    "Using fallback texture:",
+                    filename
+                );
             }
         );
 
         texture.encoding = THREE.sRGBEncoding;
         texture.anisotropy = maxAnisotropy;
-        texture.generateMipmaps = true;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.magFilter = THREE.LinearFilter;
+
+        // Fallback appears immediately until image loads
+        texture.image = fallback.image;
 
         return texture;
     }
 
     function loadAlphaTexture(filename) {
 
+        const fallbackCanvas = document.createElement("canvas");
+        fallbackCanvas.width = 1024;
+        fallbackCanvas.height = 512;
+
+        const ctx = fallbackCanvas.getContext("2d");
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, 1024, 512);
+
+        for (let i = 0; i < 1500; i++) {
+
+            const x = Math.random() * 1024;
+            const y = Math.random() * 512;
+
+            ctx.globalAlpha = Math.random() * 0.8;
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.ellipse(
+                x, y,
+                Math.random() * 30 + 5,
+                Math.random() * 9 + 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+
+        const fallback = new THREE.CanvasTexture(fallbackCanvas);
+
         const texture = textureLoader.load(
             "./textures/" + filename,
 
-            () => {
+            loadedTexture => {
+                loadedTexture.anisotropy = maxAnisotropy;
                 console.log("Alpha texture loaded:", filename);
             },
 
             undefined,
 
             () => {
-                console.error("Missing alpha texture:", filename);
+                console.warn("Using cloud fallback:", filename);
             }
         );
 
+        texture.image = fallbackCanvas;
         texture.anisotropy = maxAnisotropy;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.magFilter = THREE.LinearFilter;
 
         return texture;
     }
 
+    // ==========================================
+    // STARS
+    // ==========================================
 
     const starGeometry = new THREE.BufferGeometry();
     const starPositions = [];
@@ -165,31 +337,37 @@ threeScript.onload = () => {
             color: 0xffffff,
             size: 0.11,
             transparent: true,
-            opacity: 0.85,
-            sizeAttenuation: true
+            opacity: 0.85
         })
     );
 
     scene.add(stars);
 
+    // ==========================================
+    // SUN - BRIGHT AND DETAILED
+    // ==========================================
+
     const sun = new THREE.Mesh(
         new THREE.SphereGeometry(1.8, 192, 192),
 
         new THREE.MeshBasicMaterial({
-            map: loadTexture("8k_sun.jpg")
+            map: loadTexture("8k_sun.jpg", "sun"),
+            color: 0xffffff
         })
     );
 
     scene.add(sun);
 
+    // SUN GLOW
     const corona = new THREE.Group();
     scene.add(corona);
 
     [
-        [2.05, 0xff3500, 0.24],
-        [2.3, 0xff6200, 0.15],
-        [2.65, 0xff9500, 0.09],
-        [3.0, 0xffbd48, 0.035]
+        [2.0, 0xff3300, 0.32],
+        [2.25, 0xff6000, 0.23],
+        [2.55, 0xff9000, 0.14],
+        [2.9, 0xffbd35, 0.07],
+        [3.3, 0xffd66b, 0.025]
     ].forEach(([size, color, opacity]) => {
 
         const glow = new THREE.Mesh(
@@ -208,12 +386,14 @@ threeScript.onload = () => {
         corona.add(glow);
     });
 
+    // SUN FLARES
     const solarFlares = [];
 
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 24; i++) {
 
-        const angle = (i / 18) * Math.PI * 2;
-        const height = 0.25 + Math.random() * 0.75;
+        const angle = (i / 24) * Math.PI * 2;
+
+        const height = 0.35 + Math.random() * 0.9;
 
         const start = new THREE.Vector3(
             Math.cos(angle) * 1.72,
@@ -224,12 +404,12 @@ threeScript.onload = () => {
         const middle = new THREE.Vector3(
             Math.cos(angle) * (2.05 + height),
             Math.sin(angle) * (2.05 + height),
-            0.12
+            0.08
         );
 
         const end = new THREE.Vector3(
-            Math.cos(angle + 0.32) * 1.72,
-            Math.sin(angle + 0.32) * 1.72,
+            Math.cos(angle + 0.28) * 1.72,
+            Math.sin(angle + 0.28) * 1.72,
             0
         );
 
@@ -240,10 +420,16 @@ threeScript.onload = () => {
         );
 
         const flare = new THREE.Mesh(
-            new THREE.TubeGeometry(curve, 32, 0.025, 8, false),
+            new THREE.TubeGeometry(
+                curve,
+                40,
+                0.025,
+                8,
+                false
+            ),
 
             new THREE.MeshBasicMaterial({
-                color: i % 2 === 0 ? 0xff6a00 : 0xffc04d,
+                color: i % 2 === 0 ? 0xff6200 : 0xffc044,
                 transparent: true,
                 opacity: 0.8,
                 blending: THREE.AdditiveBlending,
@@ -255,7 +441,11 @@ threeScript.onload = () => {
         solarFlares.push(flare);
     }
 
-    const ORBIT_SPACING = 0.82;
+    // ==========================================
+    // ORBIT SETTINGS
+    // ==========================================
+
+    const ORBIT_SPACING = 0.55;
 
     function createOrbit(radius) {
 
@@ -269,7 +459,7 @@ threeScript.onload = () => {
             new THREE.MeshBasicMaterial({
                 color: 0x68748d,
                 transparent: true,
-                opacity: 0.25,
+                opacity: 0.23,
                 side: THREE.DoubleSide
             })
         );
@@ -277,6 +467,10 @@ threeScript.onload = () => {
         orbit.rotation.x = Math.PI / 2;
         scene.add(orbit);
     }
+
+    // ==========================================
+    // ORIGINAL PLANET DATA
+    // ==========================================
 
     const planets = [
 
@@ -348,6 +542,10 @@ threeScript.onload = () => {
 
     const orbitGroups = [];
 
+    // ==========================================
+    // CREATE PLANETS
+    // ==========================================
+
     function createPlanet(config) {
 
         const distance = config.distance * ORBIT_SPACING;
@@ -363,12 +561,14 @@ threeScript.onload = () => {
             192
         );
 
-        const surfaceTexture = loadTexture(config.texture);
-
         const material = new THREE.MeshStandardMaterial({
 
-            map: surfaceTexture,
-            roughness: 0.9,
+            map: loadTexture(
+                config.texture,
+                config.type
+            ),
+
+            roughness: 0.88,
             metalness: 0
 
         });
@@ -381,41 +581,7 @@ threeScript.onload = () => {
         planet.position.x = distance;
         orbitGroup.add(planet);
 
-        if (config.type === "mercury") {
-
-            planet.material.roughness = 1;
-        }
-
-        let venusClouds = null;
-
-        if (config.type === "venus") {
-
-            venusClouds = new THREE.Mesh(
-                new THREE.SphereGeometry(
-                    config.size * 1.025,
-                    128,
-                    128
-                ),
-
-                new THREE.MeshStandardMaterial({
-
-                    color: 0xe6bd78,
-
-                    alphaMap: loadAlphaTexture(
-                        "4k_venus_atmosphere.jpg"
-                    ),
-
-                    transparent: true,
-                    opacity: 0.85,
-                    roughness: 1,
-                    depthWrite: false
-
-                })
-            );
-
-            planet.add(venusClouds);
-        }
-
+        // EARTH
         let clouds = null;
         let atmosphere = null;
 
@@ -446,7 +612,6 @@ threeScript.onload = () => {
 
             planet.add(clouds);
 
-            
             atmosphere = new THREE.Mesh(
                 new THREE.SphereGeometry(
                     config.size * 1.07,
@@ -456,9 +621,9 @@ threeScript.onload = () => {
 
                 new THREE.MeshBasicMaterial({
 
-                    color: 0x4c9fff,
+                    color: 0x318fff,
                     transparent: true,
-                    opacity: 0.13,
+                    opacity: 0.16,
                     side: THREE.BackSide,
                     blending: THREE.AdditiveBlending,
                     depthWrite: false
@@ -468,17 +633,44 @@ threeScript.onload = () => {
 
             planet.add(atmosphere);
         }
-        if (config.type === "mars") {
-            planet.material.roughness = 1;
+
+        // VENUS CLOUDS
+        let venusClouds = null;
+
+        if (config.type === "venus") {
+
+            venusClouds = new THREE.Mesh(
+                new THREE.SphereGeometry(
+                    config.size * 1.025,
+                    128,
+                    128
+                ),
+
+                new THREE.MeshStandardMaterial({
+
+                    color: 0xe6bd78,
+
+                    alphaMap: loadAlphaTexture(
+                        "4k_venus_atmosphere.jpg"
+                    ),
+
+                    transparent: true,
+                    opacity: 0.85,
+                    roughness: 1,
+                    depthWrite: false
+
+                })
+            );
+
+            planet.add(venusClouds);
         }
 
-        
-        if (config.type === "jupiter") {
-            planet.material.roughness = 1;
-        }
+        // SATURN RINGS
+        let saturnRing = null;
+
         if (config.type === "saturn") {
 
-            const ring = new THREE.Mesh(
+            saturnRing = new THREE.Mesh(
 
                 new THREE.RingGeometry(
                     config.size * 1.3,
@@ -503,24 +695,18 @@ threeScript.onload = () => {
                 })
             );
 
-            ring.rotation.x = Math.PI / 2.3;
-            planet.add(ring);
-        }
-
-        if (
-            config.type === "uranus" ||
-            config.type === "neptune"
-        ) {
-
-            planet.material.roughness = 0.85;
+            saturnRing.rotation.x = Math.PI / 2.3;
+            planet.add(saturnRing);
         }
 
         orbitGroups.push({
 
             group: orbitGroup,
-            planet: planet,
-            clouds: clouds,
-            venusClouds: venusClouds,
+            planet,
+            clouds,
+            atmosphere,
+            venusClouds,
+            saturnRing,
             speed: config.speed
 
         });
@@ -528,13 +714,17 @@ threeScript.onload = () => {
 
     planets.forEach(createPlanet);
 
+    // ==========================================
+    // ANIMATION
+    // ==========================================
+
     let animationTime = 0;
 
     function animate() {
 
         requestAnimationFrame(animate);
 
-        animationTime += 0.01;
+        animationTime += 0.025;
 
         orbitGroups.forEach(item => {
 
@@ -546,7 +736,6 @@ threeScript.onload = () => {
                 item.clouds.rotation.y += 0.003;
             }
 
-            
             if (item.venusClouds) {
                 item.venusClouds.rotation.y += 0.0008;
             }
@@ -555,19 +744,19 @@ threeScript.onload = () => {
 
         sun.rotation.y += 0.0015;
 
-        corona.rotation.y += 0.0005;
+        corona.rotation.y += 0.0008;
 
-       
+        // MOVING SOLAR FLARES
         solarFlares.forEach((flare, index) => {
 
             const pulse = Math.sin(
-                animationTime * 2 + index
+                animationTime + index * 0.7
             );
 
-            flare.scale.y = 0.9 + pulse * 0.12;
+            flare.scale.y = 0.8 + (pulse + 1) * 0.16;
 
             flare.material.opacity =
-                0.65 + (pulse + 1) * 0.12;
+                0.55 + (pulse + 1) * 0.15;
         });
 
         stars.rotation.y += 0.000025;
@@ -577,7 +766,10 @@ threeScript.onload = () => {
 
     animate();
 
-    
+    // ==========================================
+    // RESPONSIVE RESIZE
+    // ==========================================
+
     window.addEventListener("resize", () => {
 
         camera.aspect =
@@ -591,7 +783,7 @@ threeScript.onload = () => {
         );
 
         renderer.setPixelRatio(
-            Math.min(window.devicePixelRatio || 1, 2.5)
+            Math.min(window.devicePixelRatio || 1, 2)
         );
 
     });

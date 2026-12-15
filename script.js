@@ -1,11 +1,11 @@
 
 /* =====================================================
    RUPENDRA PORTFOLIO - FUTURISTIC JAVASCRIPT
-   Supabase | Resume | Dynamic Projects | Project Details
+   Supabase | Resume | Dynamic Projects | Details Popup
 ===================================================== */
 
 
-// 1. 3D HOLOGRAM MOUSE EFFECTF
+// 1. 3D HOLOGRAM MOUSE EFFECT
 
 const hologram = document.querySelector(".hologram-card");
 
@@ -53,11 +53,7 @@ document.querySelectorAll("nav a").forEach(link => {
 });
 
 
-// 3. REVEAL SECTIONS WHILE SCROLLING
-
-const revealElements = document.querySelectorAll(
-    ".section, .skill-card, .project-card"
-);
+// 3. REVEAL EXISTING SECTIONS
 
 if ("IntersectionObserver" in window) {
 
@@ -75,7 +71,9 @@ if ("IntersectionObserver" in window) {
 
     }, { threshold: 0.15 });
 
-    revealElements.forEach(element => {
+    document.querySelectorAll(
+        ".section, .skill-card, .project-card"
+    ).forEach(element => {
 
         element.classList.add("reveal");
         observer.observe(element);
@@ -107,7 +105,7 @@ const supabaseClient = window.supabase.createClient(
 console.log("Supabase Connected Successfully!");
 
 
-// 6. TEST SUPABASE DATABASE CONNECTION
+// 6. TEST DATABASE CONNECTION
 
 async function testSupabaseConnection() {
 
@@ -131,7 +129,7 @@ async function testSupabaseConnection() {
 testSupabaseConnection();
 
 
-// 7. LOAD LATEST RESUME
+// 7. LOAD RESUME
 
 async function loadResume() {
 
@@ -169,7 +167,7 @@ async function loadResume() {
 loadResume();
 
 
-// 8. SAFELY DISPLAY DATABASE TEXT
+// 8. ESCAPE DATABASE TEXT
 
 function escapeProjectText(value) {
 
@@ -186,7 +184,126 @@ function escapeProjectText(value) {
 }
 
 
-// 9. LOAD PROJECTS FROM SUPABASE
+// 9. GET DESCRIPTION FROM AVAILABLE COLUMN
+
+function getProjectDescription(project) {
+
+    const possibleFields = [
+        "description",
+        "project_description",
+        "projectDescription",
+        "details",
+        "project_details",
+        "about"
+    ];
+
+    for (const field of possibleFields) {
+
+        const value = project[field];
+
+        if (typeof value === "string" && value.trim() !== "") {
+
+            return value.trim();
+
+        }
+
+    }
+
+    return "No description available.";
+
+}
+
+
+// 10. GET TECHNOLOGIES FROM AVAILABLE COLUMN
+
+function getProjectTechnologies(project) {
+
+    const possibleFields = [
+        "technologies",
+        "technology",
+        "tech_stack",
+        "techStack",
+        "tech",
+        "languages",
+        "programming_languages"
+    ];
+
+    let value = null;
+
+    for (const field of possibleFields) {
+
+        if (
+            project[field] !== null &&
+            project[field] !== undefined &&
+            project[field] !== ""
+        ) {
+
+            value = project[field];
+            break;
+
+        }
+
+    }
+
+    if (!value) {
+        return [];
+    }
+
+    // ARRAY FORMAT
+
+    if (Array.isArray(value)) {
+
+        return value
+            .map(item => String(item).trim())
+            .filter(Boolean);
+
+    }
+
+    // STRING FORMAT
+
+    if (typeof value === "string") {
+
+        const trimmedValue = value.trim();
+
+        // JSON ARRAY FORMAT
+
+        if (trimmedValue.startsWith("[")) {
+
+            try {
+
+                const parsed = JSON.parse(trimmedValue);
+
+                if (Array.isArray(parsed)) {
+
+                    return parsed
+                        .map(item => String(item).trim())
+                        .filter(Boolean);
+
+                }
+
+            } catch (error) {
+
+                console.warn("Technology JSON parsing failed:", error);
+
+            }
+
+        }
+
+        // COMMA SEPARATED FORMAT
+
+        return trimmedValue
+            .split(",")
+            .map(item => item.trim())
+            .filter(Boolean);
+
+    }
+
+    return [];
+
+}
+
+
+// 11. LOAD PROJECTS FROM SUPABASE
 
 async function loadProjects() {
 
@@ -213,29 +330,27 @@ async function loadProjects() {
         .eq("is_published", true)
         .order("created_at", { ascending: false });
 
-
     console.log("PROJECT QUERY RESULT:", { data, error });
-  console.log("FOODHUB FULL DATA:", data?.find(p => p.title === "FOODHUB"));
 
     if (error) {
 
         console.error("Projects Loading Error:", error.message);
 
-        projectGrid.innerHTML = "<p>Unable to load projects.</p>";
+        projectGrid.innerHTML =
+            "<p>Unable to load projects.</p>";
 
         return;
 
     }
-
 
     if (!data || data.length === 0) {
 
-        projectGrid.innerHTML = "<p>No projects available.</p>";
+        projectGrid.innerHTML =
+            "<p>No projects available.</p>";
 
         return;
 
     }
-
 
     // DISPLAY PROJECT CARDS
 
@@ -264,13 +379,14 @@ async function loadProjects() {
     }).join("");
 
 
-    // CARD CLICK EVENT
+    // CARD CLICK EVENTS
 
     projectGrid.querySelectorAll(".project-card").forEach(card => {
 
         const openDetails = () => {
 
-            const projectIndex = Number(card.dataset.projectIndex);
+            const projectIndex =
+                Number(card.dataset.projectIndex);
 
             const selectedProject = data[projectIndex];
 
@@ -282,18 +398,13 @@ async function loadProjects() {
 
         };
 
-
         card.addEventListener("click", openDetails);
-
-
-        // KEYBOARD SUPPORT
 
         card.addEventListener("keydown", event => {
 
             if (event.key === "Enter" || event.key === " ") {
 
                 event.preventDefault();
-
                 openDetails();
 
             }
@@ -302,43 +413,43 @@ async function loadProjects() {
 
     });
 
-
     console.log("Projects Displayed Successfully!");
 
 }
 
 
-// 10. SHOW PROJECT DETAILS POPUP
+// 12. SHOW PROJECT DETAILS POPUP
 
 function showProjectDetails(project) {
 
-    // REMOVE OLD POPUP IF EXISTS
+    console.log("SELECTED PROJECT:", project);
+    console.log("ALL COLUMN NAMES:", Object.keys(project));
 
-    const oldModal = document.getElementById("projectDetailsModal");
+    const oldModal =
+        document.getElementById("projectDetailsModal");
 
     if (oldModal) {
-
         oldModal.remove();
-
     }
 
+    // GET PROJECT INFORMATION
 
-    // GET TECHNOLOGIES
+    const description =
+        getProjectDescription(project);
 
-    const technologies = Array.isArray(project.technologies)
-        ? project.technologies
-        : [];
+    const technologies =
+        getProjectTechnologies(project);
+
+    console.log("FINAL DESCRIPTION:", description);
+    console.log("FINAL TECHNOLOGIES:", technologies);
 
 
-    // CREATE POPUP
+    // CREATE MODAL
 
     const modal = document.createElement("div");
 
     modal.id = "projectDetailsModal";
     modal.className = "project-modal";
-
-
-    // POPUP CONTENT
 
     modal.innerHTML = `
 
@@ -351,13 +462,11 @@ function showProjectDetails(project) {
 
             </button>
 
-
             <span class="project-category">
 
                 ${escapeProjectText(project.category || "General")}
 
             </span>
-
 
             <h2>
 
@@ -365,17 +474,13 @@ function showProjectDetails(project) {
 
             </h2>
 
-
             <h3>Project Description</h3>
 
             <p>
 
-                ${escapeProjectText(
-                    project.description || "No description available."
-                )}
+                ${escapeProjectText(description)}
 
             </p>
-
 
             <h3>Technologies Used</h3>
 
@@ -399,19 +504,19 @@ function showProjectDetails(project) {
 
     `;
 
-
-    // ADD POPUP TO PAGE
-
     document.body.appendChild(modal);
 
 
-    // CLOSE POPUP FUNCTION
+    // CLOSE MODAL
 
     const closeModal = () => {
 
         modal.remove();
 
-        document.removeEventListener("keydown", handleEscape);
+        document.removeEventListener(
+            "keydown",
+            handleEscape
+        );
 
     };
 
@@ -422,7 +527,7 @@ function showProjectDetails(project) {
         .addEventListener("click", closeModal);
 
 
-    // CLICK OUTSIDE TO CLOSE
+    // CLICK OUTSIDE MODAL
 
     modal.addEventListener("click", event => {
 
@@ -435,7 +540,7 @@ function showProjectDetails(project) {
     });
 
 
-    // ESCAPE KEY TO CLOSE
+    // ESCAPE KEY
 
     const handleEscape = event => {
 
@@ -452,11 +557,11 @@ function showProjectDetails(project) {
 }
 
 
-// 11. START LOADING PROJECTS
+// 13. LOAD PROJECTS
 
 loadProjects();
 
 
-// 12. FINAL MESSAGE
+// 14. FINAL MESSAGE
 
 console.log("RUPENDRA PORTFOLIO READY!");

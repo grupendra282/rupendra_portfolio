@@ -166,6 +166,7 @@ threeScript.onload = () => {
 
     // ==========================================
     // TEXTURE LOADING WITH PROPER FALLBACK
+    // Images are in the main project folder
     // ==========================================
 
     const textureLoader = new THREE.TextureLoader();
@@ -181,9 +182,10 @@ threeScript.onload = () => {
         texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.magFilter = THREE.LinearFilter;
 
+        // CORRECTED PATH: images are in project root
         textureLoader.load(
 
-            "./textures/" + filename,
+            filename,
 
             loaded => {
 
@@ -243,9 +245,10 @@ threeScript.onload = () => {
 
         texture.anisotropy = maxAnisotropy;
 
+        // CORRECTED PATH: images are in project root
         textureLoader.load(
 
-            "./textures/" + filename,
+            filename,
 
             loaded => {
 
@@ -462,7 +465,7 @@ threeScript.onload = () => {
     );
 
     // ==========================================
-    // ORIGINAL PLANET DATA
+    // PLANET DATA
     // ==========================================
 
     const planets = [

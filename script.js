@@ -116,3 +116,96 @@ async function loadResume() {
 }
 
 loadResume();
+
+// ==========================================
+// 5. LOAD PROJECTS FROM SUPABASE
+// ==========================================
+
+async function loadProjects() {
+    const projectGrid = document.getElementById("projectGrid");
+
+    if (!projectGrid) {
+        console.error("Project container not found!");
+        return;
+    }
+
+    projectGrid.innerHTML = `
+        <div class="glass-panel project-card">
+            <h3>Loading Projects...</h3>
+        </div>
+    `;
+
+    const { data, error } = await supabaseClient
+        .from("projects")
+        .select("*")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Projects Loading Error:", error.message);
+        projectGrid.innerHTML = "<p>Unable to load projects.</p>";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        projectGrid.innerHTML = "<p>No projects available.</p>";
+        return;
+    }
+
+    projectGrid.innerHTML = data.map((project, index) => {
+
+        const technologies = Array.isArray(project.technologies)
+            ? project.technologies
+            : [];
+
+        const githubButton = project.github_url
+            ? `<a href="${project.github_url}" target="_blank" rel="noopener noreferrer" class="primary-btn">GitHub ↗</a>`
+            : "";
+
+        const demoButton = project.live_demo_url
+            ? `<a href="${project.live_demo_url}" target="_blank" rel="noopener noreferrer" class="secondary-btn">Live Demo ↗</a>`
+            : "";
+
+        return `
+            <div class="glass-panel project-card">
+
+                <div class="project-number">
+                    PROJECT ${String(index + 1).padStart(2, "0")}
+                </div>
+
+                <div class="project-icon">◈</div>
+
+                <h3>${escapeProjectText(project.title)}</h3>
+
+                <p>${escapeProjectText(project.description || "")}</p>
+
+                <div class="tech-tags">
+                    ${technologies.map(tech =>
+                        `<span>${escapeProjectText(tech)}</span>`
+                    ).join("")}
+                </div>
+
+                <div class="project-buttons">
+                    ${githubButton}
+                    ${demoButton}
+                </div>
+
+            </div>
+        `;
+    }).join("");
+
+    console.log("Projects Displayed Successfully!");
+}
+
+// Safely display database text
+function escapeProjectText(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+loadProjects();

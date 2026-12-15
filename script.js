@@ -1,11 +1,4 @@
 
-// =====================================================
-// RUPENDRA PORTFOLIO - FUTURISTIC JAVASCRIPT
-// Supabase | Resume | Dynamic Projects | Details Popup
-// =====================================================
-
-
-// 1. 3D HOLOGRAM MOUSE EFFECT
 
 const hologram = document.querySelector(".hologram-card");
 
@@ -29,7 +22,7 @@ if (hologram) {
 }
 
 
-// 2. SMOOTH NAVIGATION
+
 
 document.querySelectorAll("nav a").forEach(link => {
     link.addEventListener("click", function () {
@@ -42,7 +35,6 @@ document.querySelectorAll("nav a").forEach(link => {
 });
 
 
-// 3. REVEAL SECTIONS
 
 if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
@@ -62,13 +54,12 @@ if ("IntersectionObserver" in window) {
 }
 
 
-// 4. CONSOLE
+
 
 console.log("SYSTEM ONLINE - RUPENDRA PORTFOLIO 2035");
 console.log("Welcome to my digital universe!");
 
 
-// 5. SUPABASE CONFIGURATION
 
 const SUPABASE_URL =
     "https://tgfldzebtmcorkdbexjl.supabase.co";
@@ -84,7 +75,7 @@ const supabaseClient = window.supabase.createClient(
 console.log("Supabase Connected Successfully!");
 
 
-// 6. TEST DATABASE
+
 
 async function testSupabaseConnection() {
     const { data, error } = await supabaseClient
@@ -102,7 +93,7 @@ async function testSupabaseConnection() {
 testSupabaseConnection();
 
 
-// 7. LOAD RESUME
+
 
 async function loadResume() {
     const resumeLink = document.getElementById("resumeLink");
@@ -131,7 +122,7 @@ async function loadResume() {
 loadResume();
 
 
-// 8. ESCAPE DATABASE TEXT
+
 
 function escapeProjectText(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -144,7 +135,7 @@ function escapeProjectText(value) {
 }
 
 
-// 9. NORMALIZE DESCRIPTION
+
 
 function normalizeDescription(value) {
     if (typeof value === "string") {
@@ -176,7 +167,6 @@ function normalizeDescription(value) {
 }
 
 
-// 10. GET PROJECT DESCRIPTION
 
 function getProjectDescription(project) {
 
@@ -194,7 +184,6 @@ function getProjectDescription(project) {
         "summary"
     ];
 
-    // Check normal column names
     for (const field of possibleFields) {
         const value = normalizeDescription(project[field]);
 
@@ -204,7 +193,7 @@ function getProjectDescription(project) {
         }
     }
 
-    // Check other columns containing description-related names
+   
     for (const [field, value] of Object.entries(project)) {
         if (/description|overview|about|details|summary/i.test(field)) {
             const result = normalizeDescription(value);
@@ -225,7 +214,6 @@ function getProjectDescription(project) {
 }
 
 
-// 11. NORMALIZE TECHNOLOGIES
 
 function normalizeTechnologies(value) {
     if (!value) return [];
@@ -267,7 +255,6 @@ function normalizeTechnologies(value) {
 }
 
 
-// 12. GET PROJECT TECHNOLOGIES
 
 function getProjectTechnologies(project) {
     const possibleFields = [
@@ -295,7 +282,7 @@ function getProjectTechnologies(project) {
 }
 
 
-// 13. LOAD PROJECTS
+
 
 async function loadProjects() {
     console.log("LOAD PROJECTS FUNCTION STARTING");
@@ -332,8 +319,7 @@ async function loadProjects() {
         return;
     }
 
-    // COMPLETE FOODHUB DATA
-
+ 
     const foodhub = data.find(
         project => project.title?.trim().toUpperCase() === "FOODHUB"
     );
@@ -345,7 +331,7 @@ async function loadProjects() {
         );
     }
 
-    // PROJECT CARDS
+  
 
     projectGrid.innerHTML = data.map((project, index) => `
         <div class="glass-panel project-card"
@@ -367,7 +353,6 @@ async function loadProjects() {
         </div>
     `).join("");
 
-    // CARD CLICK
 
     projectGrid.querySelectorAll(".project-card").forEach(card => {
         const openDetails = () => {
@@ -393,7 +378,7 @@ async function loadProjects() {
 }
 
 
-// 14. SHOW PROJECT DETAILS
+
 
 function showProjectDetails(project) {
     console.log("SELECTED PROJECT:", project);
@@ -451,7 +436,7 @@ function showProjectDetails(project) {
 
     document.body.appendChild(modal);
 
-    // CLOSE MODAL
+    
 
     const closeModal = () => {
         modal.remove();
@@ -473,11 +458,10 @@ function showProjectDetails(project) {
 }
 
 
-// 15. LOAD PROJECTS
 
 loadProjects();
 
 
-// 16. FINAL MESSAGE
+
 
 console.log("RUPENDRA PORTFOLIO READY!");

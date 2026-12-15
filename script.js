@@ -122,6 +122,7 @@ loadResume();
 // ==========================================
 
 async function loadProjects() {
+    console.log("LOAD PROJECTS FUNCTION STARTING");
     const projectGrid = document.getElementById("projectGrid");
 
     if (!projectGrid) {
@@ -140,6 +141,7 @@ async function loadProjects() {
         .select("*")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
+    console.log("PROJECT QUERY RESULT:", { data, error });
 
     if (error) {
         console.error("Projects Loading Error:", error.message);

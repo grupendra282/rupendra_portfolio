@@ -6,7 +6,6 @@ threeScript.onload = () => {
 
     const THREE = window.THREE;
 
-    // BACKGROUND
     document.body.style.background = "#02030a";
 
     document.querySelectorAll(
@@ -37,11 +36,13 @@ threeScript.onload = () => {
 
     document.head.appendChild(style);
 
-    // SCENE
+  
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x02030a);
 
-    // CAMERA
+  
+
     const camera = new THREE.PerspectiveCamera(
         48,
         window.innerWidth / window.innerHeight,
@@ -52,22 +53,31 @@ threeScript.onload = () => {
     camera.position.set(0, 16, 25);
     camera.lookAt(0, 0, 0);
 
-    // RENDERER
+  
+
     const renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: false
     });
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
+
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1;
 
     renderer.domElement.className = "real-space-canvas";
+
     document.body.prepend(renderer.domElement);
 
-    // NATURAL LIGHTING
+    
     scene.add(
         new THREE.AmbientLight(0xffffff, 0.55)
     );
@@ -81,26 +91,34 @@ threeScript.onload = () => {
     sunLight.position.set(0, 0, 0);
     scene.add(sunLight);
 
-    // TEXTURES
+  
+
     const textureLoader = new THREE.TextureLoader();
 
     function loadTexture(filename) {
 
-      
-const texture = textureLoader.load(
-    "./" + filename,
-    undefined,
-    undefined,
-    () => console.error("Missing texture: " + filename)
-);
+        const texturePath = new URL(
+            filename,
+            document.baseURI
+        ).href;
 
+        const texture = textureLoader.load(
+            texturePath,
+            () => {
+                console.log("Texture loaded:", filename);
+            },
+            undefined,
+            () => {
+                console.error("Missing texture:", filename);
+            }
+        );
 
         texture.encoding = THREE.sRGBEncoding;
 
         return texture;
     }
 
-    // STARS
+   
     const starGeometry = new THREE.BufferGeometry();
     const starPositions = [];
 
@@ -111,11 +129,15 @@ const texture = textureLoader.load(
             (Math.random() - 0.5) * 150,
             (Math.random() - 0.5) * 180
         );
+
     }
 
     starGeometry.setAttribute(
         "position",
-        new THREE.Float32BufferAttribute(starPositions, 3)
+        new THREE.Float32BufferAttribute(
+            starPositions,
+            3
+        )
     );
 
     const stars = new THREE.Points(
@@ -130,9 +152,9 @@ const texture = textureLoader.load(
 
     scene.add(stars);
 
-    // SUN
     const sun = new THREE.Mesh(
         new THREE.SphereGeometry(1.8, 128, 128),
+
         new THREE.MeshBasicMaterial({
             map: loadTexture("8k_sun.jpg")
         })
@@ -140,7 +162,8 @@ const texture = textureLoader.load(
 
     scene.add(sun);
 
-    // SUN GLOW
+    
+
     const corona = new THREE.Group();
     scene.add(corona);
 
@@ -148,10 +171,16 @@ const texture = textureLoader.load(
         [2.1, 0xff4500, 0.24],
         [2.4, 0xff7600, 0.15],
         [2.8, 0xffa52a, 0.08]
+
     ].forEach(([size, color, opacity]) => {
 
         const glow = new THREE.Mesh(
-            new THREE.SphereGeometry(size, 64, 64),
+            new THREE.SphereGeometry(
+                size,
+                64,
+                64
+            ),
+
             new THREE.MeshBasicMaterial({
                 color,
                 transparent: true,
@@ -163,9 +192,11 @@ const texture = textureLoader.load(
         );
 
         corona.add(glow);
+
     });
 
-    // ORBITS
+  
+
     function createOrbit(radius) {
 
         const orbit = new THREE.Mesh(
@@ -174,6 +205,7 @@ const texture = textureLoader.load(
                 radius + 0.012,
                 256
             ),
+
             new THREE.MeshBasicMaterial({
                 color: 0x68748d,
                 transparent: true,
@@ -183,19 +215,24 @@ const texture = textureLoader.load(
         );
 
         orbit.rotation.x = Math.PI / 2;
+
         scene.add(orbit);
     }
 
-    // SATURN RINGS
+   
+
     function createSaturnRingTexture() {
 
         const canvas = document.createElement("canvas");
+
         canvas.width = 1024;
         canvas.height = 64;
 
         const ctx = canvas.getContext("2d");
 
-        const gradient = ctx.createLinearGradient(0, 0, 1024, 0);
+        const gradient = ctx.createLinearGradient(
+            0, 0, 1024, 0
+        );
 
         gradient.addColorStop(0, "#77664e");
         gradient.addColorStop(0.15, "#e0d0a8");
@@ -209,6 +246,7 @@ const texture = textureLoader.load(
         ctx.fillRect(0, 0, 1024, 64);
 
         const texture = new THREE.CanvasTexture(canvas);
+
         texture.encoding = THREE.sRGBEncoding;
 
         return texture;
@@ -216,12 +254,13 @@ const texture = textureLoader.load(
 
     const saturnRingTexture = createSaturnRingTexture();
 
-    // PLANET DATA - CORRECT ORDER
+ 
+
     const planets = [
 
         {
             type: "mercury",
-            texture: "8k_mercury.jpg",
+            texture: null,
             distance: 2.5,
             size: 0.23,
             speed: 0.018
@@ -287,12 +326,14 @@ const texture = textureLoader.load(
 
     const orbitGroups = [];
 
-    // CREATE PLANETS
+    
+
     function createPlanet(config) {
 
         createOrbit(config.distance);
 
         const orbitGroup = new THREE.Group();
+
         scene.add(orbitGroup);
 
         const geometry = new THREE.SphereGeometry(
@@ -300,33 +341,46 @@ const texture = textureLoader.load(
             128,
             128
         );
-         const material = new THREE.MeshStandardMaterial({
 
-    map: config.type === "mercury"
-        ? null
-        : loadTexture(config.texture),
+        let material;
 
-    color: config.type === "mercury"
-        ? 0x9b9388
-        : 0xffffff,
+        if (config.type === "mercury") {
 
-    roughness: 0.95,
+            material = new THREE.MeshBasicMaterial({
+                color: 0x9b9388
+            });
 
-    metalness: 0,
+        } else {
 
-    emissive: 0x000000,
+            material = new THREE.MeshStandardMaterial({
 
-    emissiveIntensity: 0
+                map: loadTexture(config.texture),
 
-});
+                color: 0xffffff,
 
-        
-        const planet = new THREE.Mesh(geometry, material);
+                roughness: 0.95,
+
+                metalness: 0,
+
+                emissive: 0x000000,
+
+                emissiveIntensity: 0
+
+            });
+
+        }
+
+        const planet = new THREE.Mesh(
+            geometry,
+            material
+        );
 
         planet.position.x = config.distance;
+
         orbitGroup.add(planet);
 
-        // EARTH CLOUDS AND ATMOSPHERE
+        
+
         if (config.type === "earth") {
 
             const atmosphere = new THREE.Mesh(
@@ -335,6 +389,7 @@ const texture = textureLoader.load(
                     64,
                     64
                 ),
+
                 new THREE.MeshBasicMaterial({
                     color: 0x4c9fff,
                     transparent: true,
@@ -345,9 +400,11 @@ const texture = textureLoader.load(
             );
 
             planet.add(atmosphere);
+
         }
 
-        // SATURN RINGS
+ 
+
         if (config.type === "saturn") {
 
             const ring = new THREE.Mesh(
@@ -356,6 +413,7 @@ const texture = textureLoader.load(
                     config.size * 2.65,
                     256
                 ),
+
                 new THREE.MeshStandardMaterial({
                     map: saturnRingTexture,
                     side: THREE.DoubleSide,
@@ -367,19 +425,24 @@ const texture = textureLoader.load(
             );
 
             ring.rotation.x = Math.PI / 2.3;
+
             planet.add(ring);
+
         }
 
         orbitGroups.push({
             group: orbitGroup,
-            planet,
+            planet: planet,
             speed: config.speed
         });
+
     }
 
+   
     planets.forEach(createPlanet);
 
-    // ANIMATION
+
+
     function animate() {
 
         requestAnimationFrame(animate);
@@ -387,23 +450,29 @@ const texture = textureLoader.load(
         orbitGroups.forEach(item => {
 
             item.group.rotation.y += item.speed;
+
             item.planet.rotation.y += 0.002;
 
         });
 
         sun.rotation.y += 0.0015;
+
         corona.rotation.y += 0.0005;
+
         stars.rotation.y += 0.000025;
 
         renderer.render(scene, camera);
+
     }
 
     animate();
 
-    // RESPONSIVE
+
     window.addEventListener("resize", () => {
 
-        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.aspect =
+            window.innerWidth / window.innerHeight;
+
         camera.updateProjectionMatrix();
 
         renderer.setSize(
@@ -414,12 +483,15 @@ const texture = textureLoader.load(
         renderer.setPixelRatio(
             Math.min(window.devicePixelRatio, 2)
         );
+
     });
 
 };
 
 threeScript.onerror = () => {
+
     console.error("Three.js could not load.");
+
 };
 
 document.head.appendChild(threeScript);

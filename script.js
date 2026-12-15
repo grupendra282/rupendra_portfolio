@@ -1,8 +1,8 @@
 
-/* =====================================================
-   RUPENDRA PORTFOLIO - FUTURISTIC JAVASCRIPT
-   Supabase | Resume | Dynamic Projects | Details Popup
-===================================================== */
+// =====================================================
+// RUPENDRA PORTFOLIO - FUTURISTIC JAVASCRIPT
+// Supabase | Resume | Dynamic Projects | Details Popup
+// =====================================================
 
 
 // 1. 3D HOLOGRAM MOUSE EFFECT
@@ -10,9 +10,8 @@
 const hologram = document.querySelector(".hologram-card");
 
 if (hologram) {
-    hologram.addEventListener("mousemove", (event) => {
+    hologram.addEventListener("mousemove", event => {
         const rect = hologram.getBoundingClientRect();
-
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
 
@@ -43,10 +42,10 @@ document.querySelectorAll("nav a").forEach(link => {
 });
 
 
-// 3. REVEAL EXISTING SECTIONS
+// 3. REVEAL SECTIONS
 
 if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add("visible");
@@ -63,7 +62,7 @@ if ("IntersectionObserver" in window) {
 }
 
 
-// 4. CONSOLE MESSAGES
+// 4. CONSOLE
 
 console.log("SYSTEM ONLINE - RUPENDRA PORTFOLIO 2035");
 console.log("Welcome to my digital universe!");
@@ -85,7 +84,7 @@ const supabaseClient = window.supabase.createClient(
 console.log("Supabase Connected Successfully!");
 
 
-// 6. TEST DATABASE CONNECTION
+// 6. TEST DATABASE
 
 async function testSupabaseConnection() {
     const { data, error } = await supabaseClient
@@ -122,10 +121,9 @@ async function loadResume() {
         return;
     }
 
-    if (data && data.signedUrl) {
+    if (data?.signedUrl) {
         resumeLink.href = data.signedUrl;
         resumeLink.target = "_blank";
-
         console.log("Resume URL Generated Successfully!");
     }
 }
@@ -146,7 +144,7 @@ function escapeProjectText(value) {
 }
 
 
-// 9. NORMALIZE DESCRIPTION VALUE
+// 9. NORMALIZE DESCRIPTION
 
 function normalizeDescription(value) {
     if (typeof value === "string") {
@@ -159,7 +157,7 @@ function normalizeDescription(value) {
 
     if (Array.isArray(value)) {
         return value
-            .map(item => normalizeDescription(item))
+            .map(normalizeDescription)
             .filter(Boolean)
             .join(" ");
     }
@@ -167,6 +165,7 @@ function normalizeDescription(value) {
     if (value && typeof value === "object") {
         return normalizeDescription(
             value.description ??
+            value.project_description ??
             value.text ??
             value.content ??
             value.value
@@ -180,6 +179,7 @@ function normalizeDescription(value) {
 // 10. GET PROJECT DESCRIPTION
 
 function getProjectDescription(project) {
+
     const possibleFields = [
         "description",
         "project_description",
@@ -188,39 +188,55 @@ function getProjectDescription(project) {
         "project_details",
         "about",
         "project_details_text",
-        "overview"
+        "overview",
+        "long_description",
+        "project_overview",
+        "summary"
     ];
 
+    // Check normal column names
     for (const field of possibleFields) {
         const value = normalizeDescription(project[field]);
 
         if (value) {
+            console.log("DESCRIPTION FOUND:", field);
             return value;
         }
     }
 
-    return "No description available.";
+    // Check other columns containing description-related names
+    for (const [field, value] of Object.entries(project)) {
+        if (/description|overview|about|details|summary/i.test(field)) {
+            const result = normalizeDescription(value);
+
+            if (result) {
+                console.log("DESCRIPTION FOUND IN:", field);
+                return result;
+            }
+        }
+    }
+
+    console.error(
+        "No description value found. Project data:",
+        JSON.stringify(project, null, 2)
+    );
+
+    return "Project description has not been added in the database.";
 }
 
 
 // 11. NORMALIZE TECHNOLOGIES
 
 function normalizeTechnologies(value) {
-    if (!value) {
-        return [];
-    }
+    if (!value) return [];
 
     if (Array.isArray(value)) {
-        return value
-            .map(item => {
-                if (typeof item === "object" && item !== null) {
-                    return item.name || item.title || item.label || "";
-                }
-
-                return String(item);
-            })
-            .map(item => item.trim())
-            .filter(Boolean);
+        return value.map(item => {
+            if (typeof item === "object" && item !== null) {
+                return item.name || item.title || item.label || "";
+            }
+            return String(item);
+        }).map(item => item.trim()).filter(Boolean);
     }
 
     if (typeof value === "object") {
@@ -232,9 +248,7 @@ function normalizeTechnologies(value) {
     if (typeof value === "string") {
         const text = value.trim();
 
-        if (!text) {
-            return [];
-        }
+        if (!text) return [];
 
         if (text.startsWith("[") || text.startsWith("{")) {
             try {
@@ -244,8 +258,7 @@ function normalizeTechnologies(value) {
             }
         }
 
-        return text
-            .split(/[,;|]/)
+        return text.split(/[,;|]/)
             .map(item => item.trim())
             .filter(Boolean);
     }
@@ -271,18 +284,10 @@ function getProjectTechnologies(project) {
     ];
 
     for (const field of possibleFields) {
-        const value = project[field];
+        const result = normalizeTechnologies(project[field]);
 
-        if (
-            value !== null &&
-            value !== undefined &&
-            value !== ""
-        ) {
-            const result = normalizeTechnologies(value);
-
-            if (result.length > 0) {
-                return result;
-            }
+        if (result.length > 0) {
+            return result;
         }
     }
 
@@ -290,7 +295,7 @@ function getProjectTechnologies(project) {
 }
 
 
-// 13. LOAD PROJECTS FROM SUPABASE
+// 13. LOAD PROJECTS
 
 async function loadProjects() {
     console.log("LOAD PROJECTS FUNCTION STARTING");
@@ -327,7 +332,7 @@ async function loadProjects() {
         return;
     }
 
-    // PRINT COMPLETE PROJECT DATA
+    // COMPLETE FOODHUB DATA
 
     const foodhub = data.find(
         project => project.title?.trim().toUpperCase() === "FOODHUB"
@@ -340,7 +345,7 @@ async function loadProjects() {
         );
     }
 
-    // DISPLAY PROJECT CARDS
+    // PROJECT CARDS
 
     projectGrid.innerHTML = data.map((project, index) => `
         <div class="glass-panel project-card"
@@ -362,16 +367,15 @@ async function loadProjects() {
         </div>
     `).join("");
 
-
-    // CARD CLICK EVENTS
+    // CARD CLICK
 
     projectGrid.querySelectorAll(".project-card").forEach(card => {
         const openDetails = () => {
-            const projectIndex = Number(card.dataset.projectIndex);
-            const selectedProject = data[projectIndex];
+            const index = Number(card.dataset.projectIndex);
+            const project = data[index];
 
-            if (selectedProject) {
-                showProjectDetails(selectedProject);
+            if (project) {
+                showProjectDetails(project);
             }
         };
 
@@ -389,17 +393,13 @@ async function loadProjects() {
 }
 
 
-// 14. SHOW PROJECT DETAILS POPUP
+// 14. SHOW PROJECT DETAILS
 
 function showProjectDetails(project) {
     console.log("SELECTED PROJECT:", project);
-    console.log("ALL COLUMN NAMES:", Object.keys(project));
 
     const oldModal = document.getElementById("projectDetailsModal");
-
-    if (oldModal) {
-        oldModal.remove();
-    }
+    if (oldModal) oldModal.remove();
 
     const description = getProjectDescription(project);
     const technologies = getProjectTechnologies(project);
@@ -438,7 +438,7 @@ function showProjectDetails(project) {
 
             <div class="tech-tags">
                 ${
-                    technologies.length > 0
+                    technologies.length
                     ? technologies.map(tech => `
                         <span>${escapeProjectText(tech)}</span>
                     `).join("")
@@ -451,40 +451,22 @@ function showProjectDetails(project) {
 
     document.body.appendChild(modal);
 
-
     // CLOSE MODAL
 
     const closeModal = () => {
         modal.remove();
-
-        document.removeEventListener(
-            "keydown",
-            handleEscape
-        );
+        document.removeEventListener("keydown", handleEscape);
     };
-
-
-    // CLOSE BUTTON
 
     modal.querySelector(".project-modal-close")
         .addEventListener("click", closeModal);
 
-
-    // CLICK OUTSIDE MODAL
-
     modal.addEventListener("click", event => {
-        if (event.target === modal) {
-            closeModal();
-        }
+        if (event.target === modal) closeModal();
     });
 
-
-    // ESCAPE KEY
-
     const handleEscape = event => {
-        if (event.key === "Escape") {
-            closeModal();
-        }
+        if (event.key === "Escape") closeModal();
     };
 
     document.addEventListener("keydown", handleEscape);

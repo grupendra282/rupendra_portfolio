@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rupendra | Admin Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #080b1c;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 70px auto;
+            padding: 30px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid #5555aa;
+            border-radius: 15px;
+        }
+
+        h1 { color: #00eaff; }
+
+        input, button {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border-radius: 7px;
+        }
+
+        input {
+            background: #151a35;
+            color: white;
+            border: 1px solid #5555aa;
+        }
+
+        button {
+            background: #00cfe8;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #dashboard { display: none; }
+        #message { color: #00eaff; }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>ADMIN LOGIN</h1>
+
+      <div id="login">
+    <input
+        type="email"
+        id="email"
+        placeholder="Enter Admin Email"
+        autocomplete="off"
+    >
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter Admin Password"
+        autocomplete="new-password"
+    >
+
+    <button id="loginBtn">Login</button>
+</div>
+
+        
+<div id="dashboard">
+
+    <h2>Welcome Admin!</h2>
+    <p>Manage Your Portfolio Projects</p>
+
+    <h2>Add New Project</h2>
+
+    <input type="text" id="title" placeholder="Project Title">
+
+    <input type="text" id="description" placeholder="Project Description">
+
+    <input type="file" id="projectImage" accept="image/*">
+
+    <input type="text" id="technologies" placeholder="Technologies (HTML, CSS, JavaScript)">
+
+    <input type="url" id="githubUrl" placeholder="GitHub URL">
+
+    <input type="url" id="liveDemoUrl" placeholder="Live Demo URL">
+
+    <input type="text" id="category" placeholder="Category">
+
+    <label>
+        <input type="checkbox" id="isPublished">
+        Publish Project
+    </label>
+
+    <button id="saveProjectBtn">Save Project</button>
+
+    <p id="projectMessage"></p>
+     <h2>Resume Management</h2>
+
+<input type="file" id="resumeFile" accept=".pdf">
+
+<button id="uploadResumeBtn">Upload / Replace Resume</button>
+
+<p id="resumeMessage"></p>
+    <h2>My Projects</h2>
+    <div id="projectsList"></div>
+
+    <button id="logoutBtn">Logout</button>
+
+</div>
+
+
+        <p id="message"></p>
+
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

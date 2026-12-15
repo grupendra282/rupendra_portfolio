@@ -92,14 +92,26 @@ async function testSupabaseConnection() {
 testSupabaseConnection();
 // Load Latest Resume
 async function loadResume() {
-    const { data } = await supabaseClient.storage
+    const resumeLink = document.getElementById("resumeLink");
+
+    if (!resumeLink) {
+        console.error("Resume button not found!");
+        return;
+    }
+
+    const { data, error } = await supabaseClient.storage
         .from("resumes")
         .createSignedUrl("Rupendra_Resume.pdf", 3600);
 
-    const resumeLink = document.getElementById("resumeLink");
+    if (error) {
+        console.error("Resume URL Error:", error.message);
+        return;
+    }
 
-    if (data && resumeLink) {
+    if (data && data.signedUrl) {
         resumeLink.href = data.signedUrl;
+        resumeLink.target = "_blank";
+        console.log("Resume URL Generated Successfully!");
     }
 }
 
